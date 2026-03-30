@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Feedback Khách Hàng</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      margin: 40px;
+    }
+
+    input, textarea {
+      width: 300px;
+      padding: 8px;
+      margin-bottom: 10px;
+    }
+
+    button {
+      padding: 10px 20px;
+      background: blue;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    li {
+      margin: 5px 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>💬 Feedback Khách Hàng</h1>
+
+  <h3>Gửi feedback</h3>
+
+  <input type="text" id="name" placeholder="Nhập tên"><br>
+  <textarea id="message" placeholder="Nhập nội dung"></textarea><br>
+
+  <button onclick="sendFeedback()">Gửi</button>
+
+  <h3>Danh sách feedback</h3>
+  <ul id="list"></ul>
+
+  <script>
+    const API = "http://localhost:5000";
+
+    // gửi feedback
+    function sendFeedback() {
+      const name = document.getElementById("name").value;
+      const message = document.getElementById("message").value;
+
+      if (!name || !message) {
+        alert("Vui lòng nhập đầy đủ!");
+        return;
+      }
+
+      fetch(API + "/feedback", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ name, message })
+      })
+      .then(res => res.json())
+      .then(data => {
+        alert(data.message);
+        document.getElementById("name").value = "";
+        document.getElementById("message").value = "";
+        loadFeedback();
+      })
+      .catch(err => {
+        alert("Lỗi kết nối backend!");
+        console.log(err);
+      });
+    }
+
+    // load danh sách
+    function loadFeedback() {
+      fetch(API + "/feedback")
+        .then(res => res.json())
+        .then(data => {
+          const list = document.getElementById("list");
+          list.innerHTML = "";
+
+          data.forEach(item => {
+            const li = document.createElement("li");
+            li.innerText = item.name + " : " + item.message;
+            list.appendChild(li);
+          });
+        })
+        .catch(err => console.log(err));
+    }
+
+    // load khi mở trang
+    loadFeedback();
+  </script>
+
+</body>
+</html>
